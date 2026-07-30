@@ -7,6 +7,7 @@
     <title>Doyeon Kim | AI Platform Developer</title>
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
+    <script src="game.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -48,8 +49,22 @@
       <section id="games" class="section game-preview" aria-labelledby="games-title">
         <p class="eyebrow">04 · GAMES</p>
         <h2 id="games-title">A small space to play.</h2>
-        <p>지렁이 게임을 준비 중입니다. 키보드와 모바일 가상 조이스틱을 지원합니다.</p>
-        <div class="game-placeholder" role="status" aria-live="polite">Game module coming soon.</div>
+        <p>화살표 키나 WASD, 모바일 가상 조이스틱으로 지렁이를 움직여 별을 모으세요. 적 5개는 함께 경고한 뒤 폭발하고 2초 후 다시 나타납니다.</p>
+        <div class="game-shell">
+          <div class="game-toolbar">
+            <div><span class="game-label">SCORE</span> <strong id="game-score">0</strong></div>
+            <div id="game-status" role="status" aria-live="polite">Ready when you are.</div>
+            <button id="game-start" type="button">Start game</button>
+          </div>
+          <div class="game-stage">
+            <canvas id="worm-game" width="720" height="420" aria-label="지렁이 게임"></canvas>
+            <div class="game-hud" id="game-hud">Collect the stars. Avoid the blast.</div>
+          </div>
+          <div class="joystick" id="joystick" aria-label="모바일 가상 조이스틱" role="application" tabindex="0">
+            <span class="joystick-knob" id="joystick-knob"></span>
+          </div>
+          <p class="game-help">키보드: 방향키 / WASD · 모바일: 조이스틱 · 폭발 경고가 보이면 멀리 이동하세요.</p>
+        </div>
       </section>
 
       <section id="contact" class="section" aria-labelledby="contact-title">
