@@ -3,12 +3,14 @@
 (() => {
   const canvas = document.querySelector("#worm-game");
   const startButton = document.querySelector("#game-start");
+  const pauseButton = document.querySelector("#game-pause");
   const status = document.querySelector("#game-status");
   const scoreElement = document.querySelector("#game-score");
+  const highScoreElement = document.querySelector("#game-high-score");
   const hud = document.querySelector("#game-hud");
   const joystick = document.querySelector("#joystick");
   const knob = document.querySelector("#joystick-knob");
-  if (!canvas || !startButton || !status || !scoreElement || !hud || !joystick || !knob) return;
+  if (!canvas || !startButton || !pauseButton || !status || !scoreElement || !highScoreElement || !hud || !joystick || !knob) return;
 
   const ctx = canvas.getContext("2d");
   const width = canvas.width;
@@ -19,6 +21,7 @@
   const warningMs = 1500;
   const blastMs = 900;
   const blastRadius = 105;
+  const snakeStepMs = 120;
   const directions = {
     up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 }
   };
@@ -26,18 +29,22 @@
   let lastTime = 0;
   let running = false;
   let gameOver = false;
+  let paused = false;
   let score = 0;
+  let highScore = Number(window.localStorage.getItem("dy-worm-high-score") || 0);
   let snake = [];
   let direction = directions.right;
   let queuedDirection = direction;
   let food = { x: width / 2, y: height / 2 };
   let enemies = [];
+  let moveAccumulator = 0;
   let cycleStartedAt = 0;
   let explosionStartedAt = 0;
   let respawnAt = 0;
 
   const random = (min, max) => min + Math.random() * (max - min);
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  highScoreElement.textContent = String(highScore);
 
   function setStatus(message) {
     status.textContent = message;
@@ -45,10 +52,13 @@
   }
 
   function spawnEnemies(now) {
-    enemies = Array.from({ length: enemyCount }, () => ({
-      x: random(55, width - 55), y: random(55, height - 55),
-      vx: random(-42, 42), vy: random(-42, 42), radius: 10
-    }));
+    enemies = Array.from({ length: enemyCount }, () => {
+      let enemy;
+      do {
+        enemy = { x: random(55, width - 55), y: random(55, height - 55), vx: random(-42, 42), vy: random(-42, 42), radius: 10 };
+      } while (distance(enemy, { x: width / 2, y: height / 2 }) < 70);
+      return enemy;
+    });
     cycleStartedAt = now;
     explosionStartedAt = 0;
     respawnAt = 0;
@@ -63,8 +73,11 @@
     direction = directions.right;
     queuedDirection = direction;
     score = 0;
+    moveAccumulator = 0;
     gameOver = false;
+    paused = false;
     scoreElement.textContent = "0";
+    pauseButton.textContent = "Pause";
     placeFood();
     spawnEnemies(now);
     setStatus("Collect the stars. Watch the warning.");
@@ -84,6 +97,7 @@
       setDirection(mapping[key]);
     }
     if (key === " " && !running) startGame();
+    if ((key === "p" || key === "escape") && running) togglePause();
   }
 
   function updateEnemies(delta) {
@@ -98,20 +112,9 @@
   }
 
   function update(now, delta) {
-    if (!running || gameOver) return;
-    direction = queuedDirection;
-    const head = { x: snake[0].x + direction.x * 105 * delta, y: snake[0].y + direction.y * 105 * delta };
-    head.x = (head.x + width) % width;
-    head.y = (head.y + height) % height;
-    snake.unshift(head);
-    if (distance(head, food) < 15) {
-      score += 1;
-      scoreElement.textContent = String(score);
-      placeFood();
-    } else {
-      snake.pop();
-    }
-    if (snake.slice(1).some((part) => distance(head, part) < 8)) endGame("You tangled up. Try again.");
+    if (!running || gameOver || paused) return;
+    moveAccumulator += delta * 1000;
+    if (!explosionStartedAt) updateEnemies(delta);
 
     const elapsed = now - cycleStartedAt;
     if (!explosionStartedAt && elapsed >= cycleMs - warningMs) setStatus("Warning: blast in " + Math.ceil((cycleMs - elapsed) / 1000) + "s");
@@ -131,9 +134,23 @@
         spawnEnemies(now);
         setStatus("Enemies are back. Keep moving.");
       }
-    } else {
-      updateEnemies(delta);
     }
+    if (moveAccumulator < snakeStepMs) return;
+    moveAccumulator %= snakeStepMs;
+    direction = queuedDirection;
+    const head = { x: snake[0].x + direction.x * 14, y: snake[0].y + direction.y * 14 };
+    head.x = (head.x + width) % width;
+    head.y = (head.y + height) % height;
+    snake.unshift(head);
+    if (distance(head, food) < 15) {
+      score += 1;
+      scoreElement.textContent = String(score);
+      placeFood();
+    } else {
+      snake.pop();
+    }
+    if (snake.slice(6).some((part) => distance(head, part) < 8)) endGame("You tangled up. Try again.");
+    if (!explosionStartedAt && enemies.some((enemy) => distance(head, enemy) < 16)) endGame("You hit an enemy. Try again.");
   }
 
   function draw(now) {
@@ -165,6 +182,9 @@
   function startGame() {
     cancelAnimationFrame(animationId);
     running = true;
+    paused = false;
+    pauseButton.disabled = false;
+    pauseButton.textContent = "Pause";
     startButton.textContent = "Restart game";
     reset(performance.now());
     lastTime = performance.now();
@@ -175,9 +195,22 @@
     if (gameOver) return;
     gameOver = true;
     running = false;
+    pauseButton.disabled = true;
+    if (score > highScore) {
+      highScore = score;
+      highScoreElement.textContent = String(highScore);
+      window.localStorage.setItem("dy-worm-high-score", String(highScore));
+    }
     setStatus(message);
     startButton.textContent = "Play again";
     cancelAnimationFrame(animationId);
+  }
+
+  function togglePause() {
+    if (!running || gameOver) return;
+    paused = !paused;
+    pauseButton.textContent = paused ? "Resume" : "Pause";
+    setStatus(paused ? "Paused. Press Resume or P to continue." : "Back in motion.");
   }
 
   function updateJoystick(event) {
@@ -194,8 +227,13 @@
 
   window.addEventListener("keydown", handleKey);
   startButton.addEventListener("click", startGame);
+  pauseButton.addEventListener("click", togglePause);
+  document.querySelectorAll("[data-direction]").forEach((button) => {
+    button.addEventListener("click", () => setDirection(button.dataset.direction));
+  });
   joystick.addEventListener("pointerdown", (event) => { joystick.setPointerCapture(event.pointerId); updateJoystick(event); });
   joystick.addEventListener("pointermove", (event) => { if (event.buttons) updateJoystick(event); });
   joystick.addEventListener("pointerup", () => { knob.style.transform = "translate(0, 0)"; });
+  joystick.addEventListener("pointercancel", () => { knob.style.transform = "translate(0, 0)"; });
   draw(0);
 })();
