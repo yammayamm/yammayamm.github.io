@@ -1,9 +1,9 @@
 :root {
-  --ink: #2f2925;
-  --muted: #756b63;
-  --paper: #f7f3ee;
-  --accent: #c96f4a;
-  --line: #ded5cc;
+  --ink: #f7f3ee;
+  --muted: #b8aca3;
+  --paper: #171412;
+  --accent: #f0a27d;
+  --line: #493c35;
   --content-width: 70rem;
 }
 
@@ -59,7 +59,7 @@ main { max-width: var(--content-width); margin: 0 auto; padding: 0 1.5rem; }
 .story-card p { margin: 0; font-size: 0.98rem !important; }
 .inline-links { display: flex; flex-wrap: wrap; gap: 1rem; }
 .inline-links a { color: var(--accent); text-underline-offset: 0.2em; }
-.game-preview { background: rgba(255, 255, 255, 0.28); }
+.game-preview { background: rgba(255, 255, 255, 0.035); }
 .game-shell { max-width: 52rem; margin-top: 2rem; padding: 1rem; border: 1px solid var(--line); background: #2f2925; color: #f7f3ee; font-family: Arial, sans-serif; }
 .game-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.35rem 0.35rem 1rem; font-size: 0.85rem; }
 .game-label { color: #d39b80; font-size: 0.68rem; letter-spacing: 0.12em; }
