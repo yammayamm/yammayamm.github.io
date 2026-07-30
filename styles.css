@@ -1,0 +1,68 @@
+:root {
+  --ink: #2f2925;
+  --muted: #756b63;
+  --paper: #f7f3ee;
+  --accent: #c96f4a;
+  --line: #ded5cc;
+  --content-width: 70rem;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.6;
+}
+
+a { color: inherit; }
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+}
+
+.brand {
+  color: var(--accent);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+nav a { font-size: 0.9rem; text-decoration: none; }
+nav a:hover, nav a:focus-visible { color: var(--accent); }
+
+main { max-width: var(--content-width); margin: 0 auto; padding: 0 1.5rem; }
+
+.hero { min-height: 68vh; display: grid; align-content: center; padding: 5rem 0; }
+.hero h1 { max-width: 11ch; margin: 0.5rem 0 1.5rem; font-size: clamp(3rem, 9vw, 7rem); line-height: 0.98; letter-spacing: -0.05em; }
+.lead { max-width: 42rem; color: var(--muted); font-size: clamp(1.1rem, 2vw, 1.45rem); }
+.eyebrow { color: var(--accent); font: 700 0.75rem/1.2 Arial, sans-serif; letter-spacing: 0.12em; }
+
+.section { border-top: 1px solid var(--line); padding: 5rem 0; }
+.section h2 { max-width: 34rem; margin: 0.5rem 0 1rem; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; letter-spacing: -0.03em; }
+.section p:not(.eyebrow) { max-width: 42rem; color: var(--muted); font-size: 1.1rem; }
+.game-preview { background: rgba(255, 255, 255, 0.28); }
+.game-placeholder { max-width: 42rem; margin-top: 2rem; border: 1px dashed var(--accent); padding: 1.5rem; color: var(--accent); font-family: Arial, sans-serif; }
+.site-footer { max-width: var(--content-width); margin: 0 auto; padding: 2rem 1.5rem 3rem; color: var(--muted); font: 0.85rem Arial, sans-serif; }
+
+@media (max-width: 48rem) {
+  .site-header { align-items: flex-start; flex-direction: column; }
+  nav { gap: 0.75rem; }
+  .hero { min-height: 58vh; padding: 3rem 0; }
+  .section { padding: 3.5rem 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
